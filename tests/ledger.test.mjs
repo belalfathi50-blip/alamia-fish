@@ -1,0 +1,31 @@
+// node tests/ledger.test.mjs
+import assert from'node:assert/strict';
+import{S}from'../js/core.js';import*as L from'../js/ledger.js';
+const set=a=>{S.R=Object.fromEntries(a.map(r=>[r.id,r]));S.ver++},add=(...a)=>{a.forEach(r=>S.R[r.id]=r);S.ver++};
+const v=(id,at,d,p,q=1,x={})=>({id,k:'v',no:at,t:'c',d,at,lines:[{i:'بلطي',id:'i1',p,q,u:'kg'}],...x}),m=(id,at,d,type,amt,x={})=>({id,k:'m',no:at,t:'c',d,at,type,amt,...x}),D='2026-12-22';
+const c={id:'c',k:'c',name:'محمد',open:0,at:1};
+// سيناريو التسليم
+set([c,v('v1',10,D,5000)]);assert.equal(L.bal('c'),5000);assert.equal(L.inv(S.R.v1).st,'due');
+add(m('m1',11,D,'cash',2000));add(m('m2',12,D,'disc',500));assert.equal(L.bal('c'),2500);assert.equal(L.inv(S.R.v1).st,'part');assert.equal(L.inv(S.R.v1).rem,2500);
+add(m('m3',13,D,'cash',1000));assert.equal(L.bal('c'),1500);const s=L.statement('c','','');assert.equal(s.close,1500);assert.equal(s.rows.length,4);
+// مثال 1001 و1002
+set([c,v('a',1,D,5000),v('b',2,D,3000),m('p',3,D,'cash',2000),m('d',4,D,'disc',500)]);let x=L.stats('c');assert.deepEqual([x.buy,x.paid,x.disc,L.bal('c')],[8000,2000,500,5500]);
+// توزيع دفعة على فاتورتين، والزيادة رصيد للعميل
+add(m('q',5,D,'bank',1500,{alloc:{b:1000}}));assert.equal(L.inv(S.R.b).paid,1000);assert.equal(L.inv(S.R.a).paid,3000);
+add(m('z',6,D,'cash',9000));assert.equal(L.bal('c'),-5000);assert.equal(L.settle('c').credit,5000);assert.equal(L.inv(S.R.a).st,'full');
+// إلغاء
+S.R.z={...S.R.z,void:{at:1,why:'x'}};S.ver++;assert.equal(L.bal('c'),4000);
+// دورة الدفتر: باقي − تحصيل بالليل + وجبة تاني يوم
+set([{...c,open:10000},m('p1',9,D,'cash',3000),v('w1',10,D,70,50),m('p2',20,D,'cash',4000),v('w2',30,'2026-12-23',70,20)]);
+let b=L.before(S.R.w1);assert.deepEqual([b.o,b.after],[10000,7000]);b=L.before(S.R.w2);assert.deepEqual([b.o,b.pays.length,b.after],[10500,1,6500]);assert.equal(L.bal('c'),7900);
+// خصم ومصاريف وجرامات ومخزن وربح ومرتجع
+set([c,{id:'i1',k:'r',name:'بلطي',p:100,at:1},{id:'b1',k:'b',t:'s',d:D,at:1,fees:100,lines:[{id:'i1',p:50,q:100,u:'kg'}]},
+ {id:'v1',k:'v',no:1,t:'c',d:D,at:2,disc:40,fees:30,lines:[{id:'i1',i:'بلطي',p:100,q:10,u:'kg',disc:20,c:51},{id:'i1',i:'بلطي',p:100,q:500,u:'g',c:51}]},{id:'e1',k:'e',d:D,at:3,amt:60}]);
+assert.equal(L.total(S.R.v1),1020);assert.equal(L.stock().i1.q,89.5);assert.equal(L.stock().i1.cost,51);
+let P=L.pl(D,D);assert.deepEqual([P.sales,P.cost,P.exp,P.net,P.miss,P.disc],[1020,535.5,60,424.5,0,60]);
+let r=L.returnable(S.R.v1);assert.ok(Math.abs(r[0].unit*10+r[1].unit*500-990)<1e-9);
+add(m('rt',5,D,'ret',194,{v:'v1',alloc:{v1:194},lines:[{ix:0,id:'i1',q:2,u:'kg',c:51}]}));assert.equal(L.stock().i1.q,91.5);assert.equal(L.returnable(S.R.v1)[0].left,8);assert.equal(L.bal('c'),826);
+// النقل من النسخة القديمة: نفس الرصيد
+const o={c:{id:'c',k:'c',name:'ذاد',open:200,at:1},a:{id:'a',k:'v',t:'c',d:D,at:5,lines:[{i:'بلطي',p:70,q:10}],paid:100,sent:true},n:{id:'n',k:'v',t:'c',d:D,at:9,lines:[],paid:300,sent:false}};
+set(L.migrate(o));assert.equal(L.bal('c'),500);assert.equal(S.R.a.no,1001);assert.equal(L.before(S.R.a).after,100);
+console.log('ledger ok');
