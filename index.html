@@ -5,6 +5,11 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#00475a">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="العالمية للأسماك">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;600;800&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#04202a);--ink:light-dark(#06303d,#e9f7fa);--mut:light-dark(#47666f,#a3c3cb);--soft:light-dark(#e3f3f5,#0c3441);--line:light-dark(#b9d8dd,#1f5362);--red:light-dark(#c0341a,#ff9a80);--btn:light-dark(#00475a,#9fe0ea);--btni:light-dark(#fff,#04202a)}
@@ -90,7 +95,7 @@ async function boot(){
  if(!window.claude?.use){local=true;R=await disk.load();store={put:r=>disk.change(m=>{m[r.id]=r}),del:id=>disk.change(m=>{delete m[id]})};ready=true;draw();
   navigator.storage?.persist?.().catch(()=>{});warn();
   const again=()=>{const m=disk.ls();if(m&&m.ts>disk.ts){disk.ts=m.ts;R=m.R;draw()}};addEventListener('storage',again);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')again()});
-  if(location.protocol==='https:'){for(const[a,b]of[['manifest','manifest.json'],['apple-touch-icon','icon.png']]){const l=document.createElement('link');l.rel=a;l.href=b;document.head.append(l)}navigator.serviceWorker?.register('sw.js').catch(()=>{})}
+  if(location.protocol==='https:'){navigator.serviceWorker?.register('sw.js').catch(()=>{})}
   return}
  const fail=m=>{if(!ready)$('main').innerHTML='<p>'+m+'</p>'},timer=setTimeout(()=>fail('الموقع مش راضي يفتح. اتأكد من النت وافتحه تاني.'),10000),db=await claude.use('db');
  if(!db){clearTimeout(timer);return fail('لازم تسجل دخول في Claude علشان الحسابات تفتح.')}
