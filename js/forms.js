@@ -1,5 +1,5 @@
 // كل نماذج الإدخال والحفظ
-import{$,S,esc,n,qf,no,num,r2,r3,str,sum,uid,today,ds,tx,all}from'./core.js';
+import{$,S,esc,n,qf,no,num,r2,r3,str,sum,uid,today,ds,tx,all,wipe}from'./core.js';
 import*as L from'./ledger.js';import*as D from'./docs.js';
 import{items,cust,calcHtml}from'./views.js';import{ui,draw,go,toast}from'./app.js';
 export let F=null;let busy=false;
@@ -12,7 +12,7 @@ const PAY=[['cash','نقدي'],['bank','تحويل بنكي']];
 export function open(kind,id,x){const r=S.R[id],d=today(),amt='',note='';busy=false;
  F={v:()=>r?.k==='v'?{...r,edit:id,nt:'',...D0,op:'',paid:str(all('m').find(m=>m.with===id&&!m.void)?.amt),ptype:all('m').find(m=>m.with===id&&!m.void)?.type||'cash',disc:str(r.disc||''),fees:str(r.fees||''),note:r.note||'',due:r.due||'',lines:r.lines.map(l=>({...l,p:str(l.p),q:str(l.q),disc:str(l.disc||'')}))}:{t:id||(cust().length?'':'+'),nt:'',...D0,op:'',d,paid:'',ptype:'cash',disc:'',fees:'',note,due:'',lines:[blank()]},
   c:()=>r?{type:'rest',addr:'',email:'',...D0,...r,open:str(r.open),to:r.to||(r.phone?'n':'g')}:{name:'',type:'rest',open:'',addr:'',email:'',...D0},
-  m:()=>({t:id||'',type:'cash',amt,note,d,al:{}}),mx:()=>({t:id,type:'disc',amt,note,d}),ret:()=>({v:id,d,note,qs:{}}),void:()=>({id,why:''}),
+  m:()=>({t:id||'',type:'cash',amt,note,d,al:{}}),mx:()=>({t:id,type:'disc',amt,note,d}),ret:()=>({v:id,d,note,qs:{}}),void:()=>({id,why:''}),wipe:()=>({ok:''}),
   s:()=>r?{addr:'',phone:'',...r,open:str(r.open)}:{name:'',phone:'',addr:'',open:''},b:()=>({t:x||(L.live('s').length?'':'+'),nt:'',d,fees:'',paid:'',lines:[blank()]}),y:()=>({t:id,type:'cash',amt,note,d}),
   r:()=>r?{...r,p:str(r.p),buy:str(r.buy),min:str(r.min),img:r.img||''}:{name:'',p:'',buy:'',min:'',img:''},w:()=>({i:id,mode:'count',amt,note,d}),e:()=>({cat:'نقل',amt,note,d}),x:()=>({days:str(S.R.cfg?.days??7),lim:str(S.R.cfg?.lim||'')})}[kind]();
  F.f=kind;if((kind==='c'||kind==='s'||kind==='r')&&r)F.id=id;form();if(!$('dlg').open)$('dlg').showModal();$('dlg').scrollTop=0}
@@ -26,6 +26,7 @@ function form(){const f=F.f,cs=[['','اختار العميل'],...cust().map(c=>
  if(f==='mx')h=`<h2>خصم أو تسوية</h2>${sel('type','النوع',[['disc','خصم معتمد'],['up','تسوية: زوّد عليه'],['down','تسوية: نقّص من عليه']])}${inp('amt','المبلغ',dec)}${area('note','السبب')}${date()}<p class="mut" style="margin:0">المرتجع بيتسجل من الفاتورة نفسها.</p><p id="res" style="margin:0"></p>`;
  if(f==='ret'){const v=S.R[F.v];h=`<h2>مرتجع من فاتورة ${no(v.no)}</h2>${L.returnable(v).map(x=>`<label>${esc(x.l.i)}: الباقي منه ${qf(x.left)} ${L.UNITS[x.l.u]||'كجم'}<input class="in" ${dec} data-ret="${x.ix}" placeholder="رجع كام؟" value="${esc(F.qs[x.ix])}"></label>`).join('')}${area('note','السبب')}${date()}<p class="mut" style="margin:0">الكمية بترجع للمخزن. لو تالفة سجلها بعدها «هالك».</p><p id="res" style="margin:0"></p>`}
  if(f==='void'){const r=S.R[F.id];btn='أكد الإلغاء';h=`<h2>إلغاء</h2><p style="margin:0">الحركة هتفضل في السجل مكتوب عليها «ملغية»، وتأثيرها يتشال من الحساب.${r.k==='v'&&all('m').some(m=>m.with===r.id&&!m.void)?' المبلغ اللي اتدفع معاها هيفضل متسجل للعميل.':''}</p>${inp('why','سبب الإلغاء')}`}
+ if(f==='wipe'){btn='امسح كل حاجة';h=`<h2>مسح كل الحسابات</h2><p style="margin:0">هيتمسح <b>${n(cust().length)}</b> عميل و<b>${n(L.live('v').length)}</b> فاتورة، وكل الدفعات والمخزن والموردين. مش هيرجعوا إلا من نسخة احتياطية.</p>${inp('ok','اكتب كلمة «امسح» للتأكيد')}`}
  if(f==='s')h=`<h2>${F.id?'بيانات المورد':'مورد جديد'}</h2>${inp('name','اسم المورد')}${inp('phone','التليفون','inputmode="tel"')}${inp('addr','العنوان')}${F.id?'':inp('open','المستحق له من قبل كده',dec)}`;
  if(f==='b')h=`<h2>مشتريات جديدة</h2>${sel('t','المورد',[['','اختار المورد'],...L.live('s').map(s=>[s.id,s.name]),['+','+ مورد جديد']])}${F.t==='+'?inp('nt','اسم المورد'):''}${linesH()}<div class="two">${inp('fees','نقل على المشتريات',dec)}${inp('paid','دفعت كام؟',dec)}</div>${date()}${calcB}<p id="res" style="margin:0"></p>`;
  if(f==='y')h=`<h2>دفعة للمورد</h2><p style="margin:0">المستحق له <b>${n(L.sbal(F.t))}</b></p>${inp('amt','دفعت كام؟',dec)}${sel('type','طريقة الدفع',PAY)}${area('note','ملاحظات')}${date()}`;
@@ -52,6 +53,7 @@ function save(send){if(busy||!F)return;const f=F.f,now=Date.now(),recs=[],bad=m=
  const lines=sell=>{const A=F.lines.filter(l=>l.i.trim()||str(l.p).trim()||str(l.q).trim());if(!A.length)throw sell?'اكتب الوجبة: الصنف والسعر والكمية':'اكتب الأصناف';const st=L.stock();
   return A.map(l=>{const p=num(l.p),q=num(l.q),dc=num(l.disc);if(!l.i.trim()||p==null||q==null||p<0||q<=0)throw'فيه سطر ناقص صنف أو سعر أو كمية';if(str(l.disc).trim()&&(dc==null||dc<0))throw'خصم الصنف لازم يكون رقم';const name=l.i.trim(),old=recs.find(r=>r.k==='r'&&r.name===name)||L.findItem(name),it={...(old||{id:'i'+uid(),k:'r',name,unit:'kg',at:now})};delete it.void;if(sell)it.p=p;if(!old||(sell&&old.p!==p)||old.void){const i=recs.indexOf(old);if(i>=0)recs[i]=it;else recs.push(it)}
    const o={i:name,id:it.id,p,q:r3(q),u:l.u||'kg'};if(sell){if(dc)o.disc=r2(dc);const c=st[it.id]?.cost;if(c!=null)o.c=c;if(L.lineNet(o)<0)throw'خصم الصنف أكبر من سعره'}return o})};
+ if(f==='wipe'){if(F.ok.trim()!=='امسح')return bad('اكتب كلمة امسح في الخانة');busy=true;wipe().then(un=>{busy=false;if(!un)return bad('ما اتمسحش، جرب تاني');$('dlg').close();go('home');toast('كل الحسابات اتمسحت',()=>un().then(draw,()=>toast('ما رجعتش، جرب تاني')))});return}
  try{if('d'in F&&!F.d)throw'اختار التاريخ';
   const dup=(k,m,i)=>{if(L.live(k).some(c=>c.name===m&&c.id!==i))throw'الاسم ده موجود قبل كده'},dst=()=>{if(F.to==='g'&&F.gl.trim()&&!D.GL.test(F.gl))throw'لينك الجروب لازم يبدأ بـ https://chat.whatsapp.com';return{to:F.to,grp:F.grp.trim(),gl:F.gl.trim(),phone:F.phone.trim()}};
   if(f==='c'){const name=need('name','اكتب اسم العميل');dup('c',name,F.id);const id=F.id||uid();recs.push({...(S.R[F.id]||{id,k:'c',at:now,open:(num(F.open)==null&&F.open.trim())?(()=>{throw'الباقي القديم لازم يكون رقم'})():num(F.open)||0}),name,type:F.type,addr:F.addr.trim(),email:F.email.trim(),...dst()});act=F.id?'تعديل بيانات عميل':'عميل جديد';ref=name;if(!F.id)after='c/'+id}

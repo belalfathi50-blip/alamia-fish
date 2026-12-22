@@ -34,6 +34,10 @@ export const disk=makeDisk('alamia-v2','data2'),old=makeDisk('alamia-v1','data')
 
 // لو صفحة تانية حفظت حاجة أحدث، ناخدها الأول
 export function sync(){const m=disk.ls();if(m&&m.ts>disk.ts){disk.ts=m.ts;S.R=m.R;S.ver++;return true}return false}
+// مسح كل حاجة والبداية من الأول، ومعاها بيانات النسخة القديمة. بترجع دالة التراجع، أو null لو ما اتحفظش
+export async function wipe(){sync();const R=S.R,o=(await old.read()).best,put=async(x,y)=>{const ts=Math.max(Date.now(),disk.ts+1);await disk.write({ts,R:x});disk.ts=ts;S.R=x;S.ver++;if(o)await old.write({ts:ts,R:y}).catch(()=>{})};
+ const l={id:uid(),k:'l',at:Date.now(),act:'مسح كل الحسابات والبداية من الأول',ref:''};
+ try{await put({[l.id]:l},{});return()=>put(R,o?.R||{})}catch(e){return null}}
 // عملية واحدة: كل السجلات تتحفظ مع بعض أو ما يتحفظش حاجة. وكل عملية بتتكتب في سجل المراجعة
 export async function tx(recs,act,ref){sync();const back={};
  const L=act?[{id:uid(),k:'l',at:Date.now(),act,ref:ref||''}]:[];
