@@ -1,5 +1,5 @@
 // نصوص واتساب، وملفات PDF، والمشاركة
-import{$,S,n,qf,no,fd,ds,dn,lat,r2,tx,today}from'./core.js';
+import{$,S,n,qf,no,fd,ds,dn,lat,r2,tx,today,sum}from'./core.js';
 import*as L from'./ledger.js';
 import{toast}from'./app.js';
 export const CO='الشركة العالمية لتجارة وتوزيع وتوريد الأسماك',OWN='المعلم أحمد محي',TEL='01116651173',WAP='01280656265',
@@ -30,25 +30,27 @@ export const markSent=(r,ch)=>tx([sentRec(r,ch)],'فتح إرسال '+ch,(r.k===
 
 // ===== PDF: بنرسم الصفحة (علشان العربي يطلع مظبوط) ونحطها في ملف PDF حقيقي =====
 const W=1240,H=1754,P=80;
-// D: {title, meta:[[k,v]], cols:[{t,w,n}], rows, foot, sums:[[k,v,kind]], note}
+// D: {title, meta:[[k,v]], cols:[{t,w,n}], rows, foot, sums:[[k,v,kind]], secs:[{h,cols,rows,foot}], note}
 export function render(D){const pages=[];let g,y;
  const T=(s,x,yy,o={})=>{g.font=`${o.b||400} ${o.s||28}px Alexandria, Tahoma, sans-serif`;g.fillStyle=o.c||'#06303d';g.textAlign=o.a||'right';g.direction='rtl';g.fillText(s,x,yy,o.m)},
  wrap=(s,w,sz,b)=>{g.font=`${b||400} ${sz}px Alexandria, Tahoma, sans-serif`;const out=[];for(const p of String(s).split('\n')){let l='';for(const k of p.split(' ')){const t=l?l+' '+k:k;if(l&&g.measureText(t).width>w){out.push(l);l=k}else l=t}out.push(l)}return out},
- X=[];let x0=W-P;const all=D.cols?D.cols.reduce((a,c)=>a+c.w,0):1;for(const c of D.cols||[]){const w=(W-2*P)*c.w/all;X.push({r:x0,w});x0-=w}
+ lay=c=>{C=c;X=[];let x=W-P;const all=sum(c||[],k=>k.w);for(const k of c||[]){const w=(W-2*P)*k.w/all;X.push({r:x,w});x-=w}};let C,X;lay(D.cols);
  const page=()=>{const c=document.createElement('canvas');c.width=W;c.height=H;g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,W,H);pages.push(c);
   g.fillStyle='#00475a';g.fillRect(0,0,W,pages.length>1?96:236);
   if(pages.length>1){T(D.title,W-P,62,{b:600,c:'#fff',s:30});y=150}
   else{T(CO,W-P,82,{b:800,s:40,c:'#fff',m:W-2*P});T(OWN,W-P,136,{b:600,s:32,c:'#ffc3ad'});T(`تليفون ${TEL}   واتساب ${WAP}`,W-P,190,{s:26,c:'#c4e6ec'});
    y=306;T(D.title,W-P,y,{b:800,s:42});y+=58;for(const[k,v]of D.meta){const q=wrap(v,W-2*P-230,28,600);T(k,W-P,y,{c:'#47666f'});q.forEach((l,i)=>T(l,W-P-220,y+i*40,{b:600}));y+=q.length*44}y+=22}
-  if(D.cols)head()},
- head=()=>{g.fillStyle='#e3f3f5';g.fillRect(P,y-38,W-2*P,58);D.cols.forEach((c,i)=>T(c.t,c.n?X[i].r-X[i].w+14:X[i].r-14,y,{b:600,s:25,a:c.n?'left':'right',m:X[i].w-20}));y+=66},
+  if(C)head()},
+ head=()=>{g.fillStyle='#e3f3f5';g.fillRect(P,y-38,W-2*P,58);C.forEach((c,i)=>T(c.t,c.n?X[i].r-X[i].w+14:X[i].r-14,y,{b:600,s:25,a:c.n?'left':'right',m:X[i].w-20}));y+=66},
  row=(r,f)=>{const cs=r.map((c,i)=>wrap(c,X[i].w-26,26,f?800:400)),h=Math.max(...cs.map(c=>c.length))*38+22;if(y+h>H-130)page();
-  if(f){g.fillStyle='#e3f3f5';g.fillRect(P,y-34,W-2*P,h)}cs.forEach((c,i)=>c.forEach((l,j)=>T(l,D.cols[i].n?X[i].r-X[i].w+14:X[i].r-14,y+j*38,{s:26,b:f?800:D.cols[i].n?600:400,a:D.cols[i].n?'left':'right',m:X[i].w-20})));
+  if(f){g.fillStyle='#e3f3f5';g.fillRect(P,y-34,W-2*P,h)}cs.forEach((c,i)=>c.forEach((l,j)=>T(l,C[i].n?X[i].r-X[i].w+14:X[i].r-14,y+j*38,{s:26,b:f?800:C[i].n?600:400,a:C[i].n?'left':'right',m:X[i].w-20})));
   y+=h;g.fillStyle='#b9d8dd';g.fillRect(P,y-34,W-2*P,2)};
  page();for(const r of D.rows||[])row(r);if(D.foot)row(D.foot,1);y+=26;
  if(D.sums&&y+D.sums.length*54+60>H-130)page();
  for(const[k,v,t]of D.sums||[]){if(t==='t'){g.fillStyle='#00475a';g.fillRect(P,y-34,W-2*P,84);T(k,W-P-20,y+20,{b:800,s:34,c:'#fff'});T(v+' جنيه',P+20,y+20,{b:800,s:38,c:'#fff',a:'left'});y+=104}
   else{T(k,W-P-20,y+4,{c:t==='red'?'#a32c14':'#06303d'});T(v,P+20,y+4,{b:600,a:'left',c:t==='red'?'#a32c14':'#06303d'});y+=52}}
+ for(const s of D.secs||[]){lay(null);y+=40;if(y+200>H-130)page();T(s.h,W-P,y,{b:800,s:34,c:'#00475a'});y+=66;if(!s.rows.length){T('مفيش',W-P,y-8,{c:'#47666f'});y+=30;continue}lay(s.cols);head();for(const r of s.rows)row(r);if(s.foot)row(s.foot,1)}
+ lay(null);
  if(D.note)for(const l of wrap(D.note,W-2*P,26)){if(y>H-130)page();y+=40;T(l,W-P,y,{s:26,c:'#47666f'})}
  pages.forEach((c,i)=>{g=c.getContext('2d');T(`صفحة ${no(i+1)} من ${no(pages.length)}`,W/2,H-46,{s:22,c:'#47666f',a:'center'})});return pages}
 export function pdf(D){const pg=render(D),en=new TextEncoder(),parts=[],off=[];let len=0;const add=x=>{const b=typeof x==='string'?en.encode(x):x;parts.push(b);len+=b.length},obj=(i,s)=>{off[i]=len;add(`${i} 0 obj\n${s}\nendobj\n`)};
