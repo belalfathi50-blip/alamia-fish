@@ -2,7 +2,7 @@
 import{$,S,disk,old,sync,tx,all,n,tm,today,addDays,esc}from'./core.js';
 import*as L from'./ledger.js';import*as D from'./docs.js';import*as V from'./views.js';import*as Fm from'./forms.js';import'./calc.js';
 export const ui={per:'m',from:addDays(today(),-30),to:today(),q:'',ct:'',fst:'',s:'',sk:'',more:10,voids:false};
-export let note='';let ready=false,born=0,tt;const VER='٢١';
+export let note='';let ready=false,born=0,tt;const VER='٢٢';
 export function toast(m,undo,lab){clearTimeout(tt);const t=$('toast');t.textContent=m;if(undo){const b=document.createElement('button');b.textContent=lab||'تراجع';b.onclick=()=>{t.hidden=true;undo()};t.append(b)}t.hidden=false;tt=setTimeout(()=>t.hidden=true,6000)}
 export const status=()=>`حالة الحفظ: مفتوح من ${navigator.standalone||matchMedia('(display-mode:standalone)').matches?'التطبيق':'المتصفح'}، ومحفوظ ${n(L.live('c').length)} عميل و${n(L.live('v').length)} فاتورة.<br>آخر حفظ: ${disk.ts>1?tm(disk.ts):'لسه مفيش'}. أول فتح من هنا: ${born?tm(born):'مش بيتحفظ'}. (نسخة ${VER})`;
 const route=()=>decodeURIComponent(location.hash.slice(1)||'home').split('/');
@@ -36,7 +36,7 @@ document.addEventListener('click',e=>{const t=e.target,later=(r,ch)=>setTimeout(
  if(a=t.closest('[data-grp]')){const v=S.R[a.dataset.grp];D.toGroup(S.R[v.t],D.msg(v));return later(v,'الجروب')}
  if(a=t.closest('[data-sent]')){const r=S.R[a.dataset.sent];D.going(S.R[r.t],r.k==='v'?D.msg(r):D.mmsg(r));return later(r,'واتساب')}
  if(a=t.closest('[data-mail]'))return later(S.R[a.dataset.mail],'إيميل');
- if(a=t.closest('[data-clwa]')){const m=V.closeMsg(a.dataset.clwa);a.href=D.waLink(V.boss,m);return D.going(V.boss,m)}
+ if(a=t.closest('[data-clwa]')){const m=V.closeMsg(a.dataset.clwa);a.href=D.waLink(V.boss,m);D.copy(m).then(ok=>{if(ok)toast('التقفيلة اتنسخت كمان. لو الرسالة ما ظهرتش كاملة، الصقها في الشات')});return D.going(V.boss,m)}
  if(a=t.closest('[data-stwa]')){const c=S.R[a.dataset.stwa];return D.going(c,D.smsg(c,...V.rng()))}
  const b=t.closest('button');if(!b||!ready||b.closest('dialog'))return;
  if(b.id==='add')Fm.open('v',route()[0]==='c'?route()[1]:undefined);else if(b.dataset.f)Fm.open(...b.dataset.f.split(':'));else if(b.dataset.x){const[k,v]=b.dataset.x.split(':');X[k](v)}});
