@@ -1,13 +1,13 @@
 // التشغيل والتنقل
 import{$,S,disk,old,sync,tx,all,n,tm,today,addDays,esc}from'./core.js';
-import*as L from'./ledger.js';import*as D from'./docs.js';import*as V from'./views.js';import*as Fm from'./forms.js';import'./calc.js';
+import*as L from'./ledger.js';import*as D from'./docs.js';import*as V from'./views.js';import*as Fm from'./forms.js';import*as Lk from'./lock.js';import'./calc.js';
 export const ui={per:'m',from:addDays(today(),-30),to:today(),q:'',ct:'',fst:'',s:'',sk:'',more:10,voids:false};
-export let note='';let ready=false,born=0,tt;const VER='٢٦';
+export let note='';let ready=false,born=0,tt;const VER='٢٧';
 export function toast(m,undo,lab){clearTimeout(tt);const t=$('toast');t.textContent=m;if(undo){const b=document.createElement('button');b.textContent=lab||'تراجع';b.onclick=()=>{t.hidden=true;undo()};t.append(b)}t.hidden=false;tt=setTimeout(()=>t.hidden=true,6000)}
 export const status=()=>`حالة الحفظ: مفتوح من ${navigator.standalone||matchMedia('(display-mode:standalone)').matches?'التطبيق':'المتصفح'}، ومحفوظ ${n(L.live('c').length)} عميل و${n(L.live('v').length)} فاتورة.<br>آخر حفظ: ${disk.ts>1?tm(disk.ts):'لسه مفيش'}. أول فتح من هنا: ${born?tm(born):'مش بيتحفظ'}. (نسخة ${VER})`;
 const route=()=>decodeURIComponent(location.hash.slice(1)||'home').split('/');
 export function go(h){if(location.hash==='#'+h)draw();else location.hash=h}
-export function draw(){if(!ready)return;const[p,id]=route(),[t,sub,body,back]=V.page(p,id);
+export function draw(){if(!ready||Lk.locked)return;const[p,id]=route(),[t,sub,body,back]=V.page(p,id);
  $('head').innerHTML=`<div class="top">${back?`<a class="back btn" href="#${esc(back)}">رجوع</a>`:''}${p==='find'?'':'<a class="back btn" href="#find">بحث</a>'}</div>${t?`<h1>${t}</h1>`:''}${sub}`;
  $('main').innerHTML=(note?`<div class="warn">${note}</div>`:'')+body;
  document.querySelectorAll('nav a').forEach(a=>{const k=a.hash.slice(1),m={m:'c',st:S.R[id]?.k==='s'?'sup':'c',log:'set',alerts:'home',find:'home',add:'pd'}[p]||p,on=k===m||(k==='more'&&['stock','sup','exp','pd','close','set'].includes(m));on?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')})}
@@ -23,7 +23,7 @@ async function boot(){const x=await disk.read();
  else{const o=(await old.read()).best;if(o&&Object.keys(o.R).length){const m=L.migrate(o.R);if(!await tx(m,'نقل الحسابات من النسخة القديمة',''))m.forEach(r=>S.R[r.id]=r)}}
  await seed(x);
  try{born=+localStorage.getItem('alamia-v1-born')||Date.now();localStorage.setItem('alamia-v1-born',born)}catch(e){born=0}
- ready=true;draw();navigator.storage?.persist?.().catch(()=>{});warn();for(const w of[400,600,800])document.fonts?.load(w+' 28px Alexandria','سمك').catch(()=>{});
+ ready=true;Lk.init(draw,()=>{toast('اتفتح، وكلمة السر القديمة اتشالت. اعمل واحدة جديدة');go('set')});draw();navigator.storage?.persist?.().catch(()=>{});warn();for(const w of[400,600,800])document.fonts?.load(w+' 28px Alexandria','سمك').catch(()=>{});
  const again=()=>{if(sync()&&!$('dlg').open)draw()};addEventListener('storage',again);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')again()});
  if(location.protocol==='https:')navigator.serviceWorker?.register('sw.js').catch(()=>{})}
 async function exp(){const j=JSON.stringify(Object.values(S.R)),f=new File([j],'alamia-'+today()+'.json',{type:'application/json'});if(D.MOB&&navigator.canShare?.({files:[f]})){try{await navigator.share({files:[f]});return toast('النسخة اتحفظت')}catch(e){if(e.name==='AbortError')return}}D.save(f,'حسابات-العالمية-'+today()+'.json');toast('النسخة نزلت في التنزيلات')}
