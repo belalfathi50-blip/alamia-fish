@@ -2,7 +2,7 @@
 import{$,S,disk,old,sync,tx,all,n,tm,today,addDays,esc}from'./core.js';
 import*as L from'./ledger.js';import*as D from'./docs.js';import*as V from'./views.js';import*as Fm from'./forms.js';import'./calc.js';
 export const ui={per:'m',from:addDays(today(),-30),to:today(),q:'',ct:'',fst:'',s:'',sk:'',more:10,voids:false};
-export let note='';let ready=false,born=0,tt;const VER='١٣';
+export let note='';let ready=false,born=0,tt;const VER='١٤';
 export function toast(m,undo,lab){clearTimeout(tt);const t=$('toast');t.textContent=m;if(undo){const b=document.createElement('button');b.textContent=lab||'تراجع';b.onclick=()=>{t.hidden=true;undo()};t.append(b)}t.hidden=false;tt=setTimeout(()=>t.hidden=true,6000)}
 export const status=()=>`حالة الحفظ: مفتوح من ${navigator.standalone||matchMedia('(display-mode:standalone)').matches?'التطبيق':'المتصفح'}، ومحفوظ ${n(L.live('c').length)} عميل و${n(L.live('v').length)} فاتورة.<br>آخر حفظ: ${disk.ts>1?tm(disk.ts):'لسه مفيش'}. أول فتح من هنا: ${born?tm(born):'مش بيتحفظ'}. (نسخة ${VER})`;
 const route=()=>decodeURIComponent(location.hash.slice(1)||'home').split('/');
@@ -14,9 +14,14 @@ export function draw(){if(!ready)return;const[p,id]=route(),[t,sub,body,back]=V.
 addEventListener('hashchange',()=>{ui.more=10;draw();scrollTo(0,0)});
 function warn(){const ua=navigator.userAgent,ios=/iPhone|iPad/.test(ua);const w=priv=>{note=priv?'<b>إنت فاتح تصفح خاص (Private).</b> أي عميل تضيفه هيتمسح لما تقفل. افتح الموقع من Safari عادي.':ios&&!navigator.standalone?'<b>قبل ما تسجل أي عميل:</b> افتح الموقع في Safari، دوس زرار المشاركة، واختار «إضافة إلى الشاشة الرئيسية». وبعدها افتحه من الأيقونة بس، علشان الحسابات ما تضيعش.':'';if(note)draw()};
  if(ios&&navigator.storage?.getDirectory)navigator.storage.getDirectory().then(()=>w(),()=>w(true));else w()}
+// ديون بتتضاف لوحدها مرة واحدة على كل جهاز. الموجود أو الممسوح قبل كده ما بيرجعش
+const SEED='eyJkIjoiMjAyNi0xMi0yMyIsInAiOltbInBkLTEyMjMtMSIsItit2KfYqtmFIixbMTYwMF1dLFsicGQtMTIyMy0yIiwi2KjZhNin2YQiLFszNTAwLDQ1MF1dLFsicGQtMTIyMy0zIiwi2KfZiti02Kkg2YbYrNmFIixbMjUwXV1dfQ';
+async function seed(x){try{if(localStorage.getItem('alamia-seed-1'))return;if(!x.best&&await disk.idb())return}catch(e){return} // لو قراءة الحسابات فشلت ما نكتبش فوقها
+ const N=(V.addRecs(SEED)||[]).filter(p=>!p.old);if(!N.length||await tx(N.flatMap(p=>p.recs),'إضافة ديون شخصية',N.map(p=>p.name).join('، ')))try{localStorage.setItem('alamia-seed-1','1')}catch(e){}}
 async function boot(){const x=await disk.read();
  if(x.best){S.R=x.best.R;disk.ts=x.best.ts;S.ver++;if(!x.a||!x.b||x.a.ts!==x.b.ts)await disk.write(x.best).catch(()=>{})}
  else{const o=(await old.read()).best;if(o&&Object.keys(o.R).length){const m=L.migrate(o.R);if(!await tx(m,'نقل الحسابات من النسخة القديمة',''))m.forEach(r=>S.R[r.id]=r)}}
+ await seed(x);
  try{born=+localStorage.getItem('alamia-v1-born')||Date.now();localStorage.setItem('alamia-v1-born',born)}catch(e){born=0}
  ready=true;draw();navigator.storage?.persist?.().catch(()=>{});warn();for(const w of[400,600,800])document.fonts?.load(w+' 28px Alexandria','سمك').catch(()=>{});
  const again=()=>{if(sync()&&!$('dlg').open)draw()};addEventListener('storage',again);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')again()});
