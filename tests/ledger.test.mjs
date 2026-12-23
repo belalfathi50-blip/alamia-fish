@@ -22,7 +22,7 @@ let b=L.before(S.R.w1);assert.deepEqual([b.o,b.after],[10000,7000]);b=L.before(S
 set([c,{id:'i1',k:'r',name:'بلطي',p:100,at:1},{id:'b1',k:'b',t:'s',d:D,at:1,fees:100,lines:[{id:'i1',p:50,q:100,u:'kg'}]},
  {id:'v1',k:'v',no:1,t:'c',d:D,at:2,disc:40,fees:30,lines:[{id:'i1',i:'بلطي',p:100,q:10,u:'kg',disc:20,c:51},{id:'i1',i:'بلطي',p:100,q:500,u:'g',c:51}]},{id:'e1',k:'e',d:D,at:3,amt:60}]);
 assert.equal(L.total(S.R.v1),1020);assert.equal(L.stock().i1.q,89.5);assert.equal(L.stock().i1.cost,51);
-let P=L.pl(D,D);assert.deepEqual([P.sales,P.cost,P.exp,P.net,P.miss,P.disc],[1020,535.5,60,424.5,0,60]);
+let P=L.pl(D,D);assert.deepEqual([P.sales,P.cost,P.exp,P.net,P.miss,P.disc],[1020,5100,60,-4140,0,60]);
 let r=L.returnable(S.R.v1);assert.ok(Math.abs(r[0].unit*10+r[1].unit*500-990)<1e-9);
 add(m('rt',5,D,'ret',194,{v:'v1',alloc:{v1:194},lines:[{ix:0,id:'i1',q:2,u:'kg',c:51}]}));assert.equal(L.stock().i1.q,91.5);assert.equal(L.returnable(S.R.v1)[0].left,8);assert.equal(L.bal('c'),826);
 // النقل من النسخة القديمة: نفس الرصيد
@@ -46,4 +46,7 @@ const B=(id,i,q,p,u='kg',f=0)=>({id,k:'b',t:'s',d:d1,at:1,fees:f,lines:[{id:i,i,
 set([c,B('b1','a',100,50,'kg',100),VV('v1','a',60,70),VV('v2','a',35000,70,'g'),B('b2','ok',10,10),VV('v3','ok',10,15),B('b3','ns',5,10),VV('v4','nb',3,10),B('b4','mo',5,10),VV('v5','mo',6,10),B('b5','mx',2,100,'box'),VV('v6','mx',20,15),{...VV('v7','a',99,70),void:{at:1}},{...VV('v8','a',99,70),d:'2020-01-01'}]);
 const MM=Object.fromEntries(L.match(d1,d1).map(x=>[x.id+x.u,[x.st,x.diff,x.net,x.lost]]));
 assert.deepEqual(MM,{akg:['less',5,1550,255],okkg:['ok',0,50,0],nskg:['nosell',5,-50,50],nbkg:['nobuy',-3,30,0],mokg:['more',-1,10,0],mxbox:['mix',2,-200,0],mxkg:['mix',-20,300,0]});
+// ربح اليوم = المبيعات - مشتريات نفس اليوم - المصروفات، وسعر امبارح ما يأثرش
+set([c,{...B('o1','a',100,10),d:'2020-01-01'},B('n1','a',100,80),VV('v1','a',100,100),{id:'e',k:'e',d:d1,at:3,amt:300}]);assert.deepEqual([L.pl(d1,d1).net,L.pl(d1,d1).miss],[1700,0]);
+add(VV('v2','zz',10,50));assert.equal(L.pl(d1,d1).miss,1);add({id:'zz',k:'r',name:'zz',buy:30,at:1});assert.deepEqual([L.pl(d1,d1).net,L.pl(d1,d1).miss],[1900,0]);
 console.log('ledger ok');

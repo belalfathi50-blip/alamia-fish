@@ -57,9 +57,9 @@ export function match(f,t){const o={},g=(l,u=l.u==='g'?'kg':l.u||'kg')=>o[l.id+'
   st:mix?'mix':!x.bq?'nobuy':!x.sq?'nosell':diff>0?'less':diff<0?'more':'ok'}})}
 export const lcost=l=>l.c??stock()[l.id]?.cost??null;
 export const within=(a,f,t)=>a.filter(r=>(!f||r.d>=f)&&(!t||r.d<=t));
-export const pl=(f,t)=>once('pl'+f+t,()=>{const V=within(live('v'),f,t),M=within(live('m'),f,t),E=within(live('e'),f,t),ret=M.filter(m=>m.type==='ret');let miss=0,cost=0;
- for(const v of V)for(const l of v.lines){const c=lcost(l);if(c==null)miss++;else cost+=c*kg(l)}
- for(const m of ret)for(const l of m.lines||[]){const c=lcost(l);if(c!=null)cost-=c*kg(l)}
+export const pl=(f,t)=>once('pl'+f+t,()=>{const V=within(live('v'),f,t),M=within(live('m'),f,t),E=within(live('e'),f,t),ret=M.filter(m=>m.type==='ret');let miss=0,cost=sum(within(live('b'),f,t),btotal);
+ // شرا وبيع في نفس اليوم: التكلفة هي مشتريات الفترة. صنف اتباع من غير مشتريات بياخد سعر الشراء المكتوب عليه، ولو مفيش يبقى الربح مش كامل
+ for(const x of match(f,t))if(x.st==='nobuy'){const p=S.R[x.id]?.buy;if(p)cost+=x.sq*p;else miss++}
  const sales=r2(sum(V,total)),rets=r2(sum(ret,m=>m.amt)),md=r2(sum(M.filter(m=>m.type==='disc'),m=>m.amt)),exp=r2(sum(E,e=>e.amt));
  return{sales,rets,cost:r2(cost),exp,miss,md,disc:r2(md+sum(V,v=>(v.disc||0)+sum(v.lines,l=>l.disc||0))),got:r2(sum(M.filter(m=>m.type==='cash'||m.type==='bank'),m=>m.amt)),net:r2(sales-rets-md-cost-exp),count:V.length}});
 export const nextNo=(k,first=1)=>Math.max(first-1,...all(k).map(r=>r.no||0))+1;

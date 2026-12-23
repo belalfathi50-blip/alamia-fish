@@ -51,6 +51,8 @@ export function render(D){const pages=[];let g,y;
   else{T(k,W-P-20,y+4,{c:t==='red'?'#a32c14':'#06303d'});T(v,P+20,y+4,{b:600,a:'left',c:t==='red'?'#a32c14':'#06303d'});y+=52}}
  for(const s of D.secs||[]){lay(null);y+=40;if(y+200>H-130)page();T(s.h,W-P,y,{b:800,s:34,c:'#00475a'});y+=66;if(s.ok){y-=30;continue}if(!s.rows.length){T('مفيش',W-P,y-8,{c:'#47666f'});y+=30;continue}lay(s.cols);head();for(const r of s.rows)row(r);if(s.foot)row(s.foot,1)}
  lay(null);
+ if(D.prof){const h=130+D.prof.rows.length*52+110;y+=40;if(y+h>H-130)page();T('صافي ربح اليوم',W-P,y,{b:800,s:34,c:'#00475a'});y+=58;for(const[k,v]of D.prof.rows){T(k,W-P-20,y);T(v,P+20,y,{b:600,a:'left'});y+=52}
+  g.fillStyle='#00475a';g.fillRect(P,y-26,W-2*P,92);T(D.prof.end[0],W-P-20,y+33,{b:800,s:38,c:'#fff'});T(D.prof.end[1]+' جنيه',P+20,y+33,{b:800,s:42,c:'#fff',a:'left'});y+=110;if(D.prof.note){T(D.prof.note,W-P,y,{s:26,c:'#a32c14'});y+=40}}
  if(D.note)for(const l of wrap(D.note,W-2*P,26)){if(y>H-130)page();y+=40;T(l,W-P,y,{s:26,c:'#47666f'})}
  pages.forEach((c,i)=>{g=c.getContext('2d');T(`صفحة ${no(i+1)} من ${no(pages.length)}`,W/2,H-46,{s:22,c:'#47666f',a:'center'})});return pages}
 export function pdf(D){const pg=render(D),en=new TextEncoder(),parts=[],off=[];let len=0;const add=x=>{const b=typeof x==='string'?en.encode(x):x;parts.push(b);len+=b.length},obj=(i,s)=>{off[i]=len;add(`${i} 0 obj\n${s}\nendobj\n`)};
