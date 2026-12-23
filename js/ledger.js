@@ -67,7 +67,8 @@ export const money=()=>once('money',()=>{const c=S.R.cash;if(!c)return{cash:0,ba
  for(const y of on('y'))add(y,-y.amt);for(const e of on('e'))o.cash-=e.amt;
  for(const q of on('q')){const p=S.R[q.t];if(!p||q.at-p.at<100)continue;o.cash-=peff(q)}   // أول مبلغ مع تسجيل الشخص دين قديم، مش كاش خرج دلوقتي
  o.cash=r2(o.cash);o.bank=r2(o.bank);return o});
-export const capital=()=>once('cap',()=>{const m=money(),s=stock(),p=ptotal(),v={cash:m.cash,bank:m.bank,set:m.set,stock:r2(sum(live('r'),r=>s[r.id]?.val)),cust:r2(sum(live('c'),c=>bal(c.id))),pers:r2(p.owe-p.adv),sup:stotal().net};v.total=r2(v.cash+v.bank+v.stock+v.cust+v.pers-v.sup);return v});
+// من غير بضاعة: الشغل شرا وبيع في نفس اليوم ومفيش تخزين
+export const capital=()=>once('cap',()=>{const m=money(),p=ptotal(),v={cash:m.cash,bank:m.bank,set:m.set,cust:r2(sum(live('c'),c=>bal(c.id))),pers:r2(p.owe-p.adv),sup:stotal().net};v.total=r2(v.cash+v.bank+v.cust+v.pers-v.sup);return v});
 // نقل بيانات النسخة القديمة
 export function migrate(R1){const out=[],it={},A=Object.values(R1);let no=1000,rn=0;
  for(const c of A.filter(r=>r.k==='c'))out.push({...c,type:c.type||'rest'});
