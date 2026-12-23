@@ -31,13 +31,15 @@ export function alerts(){const A=[],t=today(),k=cfg();
   if(k.lim&&b>k.lim)A.push(['مديونية كبيرة',`${c.name}: عليه ${n(b)}`,'c/'+c.id])}
  const s=L.stock();for(const r of L.live('r')){const x=s[r.id];if(x?.track&&x.q<=(r.min||0))A.push(['مخزون قليل',`${r.name}: متاح ${qf(x.q)} كجم`,'stock'])}return A}
 
+// النقدية: رقم بيتكتب باليد، ومالوش تأثير على أي حساب
+const cashBox=()=>{const c=S.R.cash;return`<section class="slip" style="margin-top:16px"><div style="display:flex;gap:12px;padding:12px 14px;align-items:center"><div style="flex:1"><small class="mut">النقدية اللي في إيدك</small><br><b style="font-size:26px;font-weight:800">${c?n(c.amt):'مش متسجلة'}</b>${c?`<br><small class="mut">آخر تعديل ${tm(c.at)}</small>`:''}</div><button class="pill" data-f="cash">${c?'تعديل':'سجّلها'}</button></div></section>`};
 function home(){const[f,t]=rng(),p=L.pl(f,t),d=L.pl(today(),today()),mo=L.pl(today().slice(0,8)+'01',today()),V=L.live('v'),c={full:0,part:0,due:0},A=alerts();V.forEach(v=>c[L.inv(v).st]++);
  const tl=a=>`<div class="tiles">${a.map(([k,v])=>`<div><span>${k}</span><b>${v}</b></div>`).join('')}</div>`;
- if(!cust().length)return`<h2>ابدأ بأول عميل</h2><p>اكتب اسمه والباقي القديم عليه، وبعدها سجل كل وجبة والمبلغ اللي دفعه.</p><button class="btn" data-f="c">ضيف عميل</button>${backup()}`;
+ if(!cust().length)return`<h2>ابدأ بأول عميل</h2><p>اكتب اسمه والباقي القديم عليه، وبعدها سجل كل وجبة والمبلغ اللي دفعه.</p><button class="btn" data-f="c">ضيف عميل</button>${cashBox()}${backup()}`;
  let from=f||V[0]?.d||today();if(from<addDays(today(),-29))from=addDays(today(),-29);if(from>addDays(today(),-6))from=addDays(today(),-6);
  const days=[];for(let x=from;x<=today();x=addDays(x,1))days.push(x);const P=days.map(x=>L.pl(x,x)),C=cust(),debt=days.map(x=>r2(sum(C,c=>Math.max(0,L.statement(c.id,'',x).close))));
  return`${A.slice(0,4).map(a=>`<a class="al" ${go(a[2])}><b>${a[0]}</b>${esc(a[1])}</a>`).join('')}${A.length>4?`<a class="al" ${go('alerts')}><b>${n(A.length)}</b>اعرض كل التنبيهات</a>`:''}
- ${tl([['مبيعات النهارده',n(d.sales)],['تحصيل النهارده',n(d.got)],['مبيعات الشهر',n(mo.sales)],['تحصيل الشهر',n(mo.got)]])}
+ ${cashBox()}${tl([['مبيعات النهارده',n(d.sales)],['تحصيل النهارده',n(d.got)],['مبيعات الشهر',n(mo.sales)],['تحصيل الشهر',n(mo.got)]])}
  <div class="two" style="margin-top:16px"><button class="btn" data-x="cpdf:today">تقفيلة النهارده PDF</button><a class="btn done" href="#close">شوف التقفيلة</a></div><div style="margin-top:10px;display:grid">${closeWa(today())}</div>
  ${range()}${tl([['المبيعات',n(p.sales)],['المحصّل',n(p.got)],['المصروفات',n(p.exp)],['الخصومات',n(p.disc)],['صافي الربح',p.miss?'ناقص تكلفة':n(p.net)],['الفواتير',n(p.count)],['العملاء',n(C.length)],['مرتجعات',n(p.rets)]])}
  ${p.miss?`<p class="mut">علشان الربح يتحسب، سجل سعر الشراء لأصنافك من <a href="#stock">المخزن</a>. فيه ${n(p.miss)} سطر بيع من غير تكلفة.</p>`:''}
