@@ -1,5 +1,5 @@
 // المحاسبة كلها هنا: مفيش رصيد متخزن، كل الأرصدة بتتحسب من الحركات
-import{S,all,r2,r3,sum,uid}from'./core.js';
+import{S,all,r2,r3,sum,uid,iso}from'./core.js';
 export const TYPES={cash:'دفعة نقدية',bank:'تحويل بنكي',disc:'خصم',ret:'مرتجع',adj:'تسوية حساب'},
 CTYPES={rest:'مطعم',whole:'تاجر جملة',retail:'قطاعي',dist:'موزع'},UNITS={kg:'كجم',g:'جرام',box:'صندوق',pc:'قطعة'};
 export const live=k=>all(k).filter(r=>!r.void);
@@ -61,6 +61,13 @@ export const nextNo=(k,first=1)=>Math.max(first-1,...all(k).map(r=>r.no||0))+1;
 export function returnable(v){const s=subT(v),R=live('m').filter(m=>m.type==='ret'&&m.v===v.id);
  return v.lines.map((l,ix)=>{const done=r3(sum(R,m=>sum((m.lines||[]).filter(x=>x.ix===ix),x=>x.q))),net=lineNet(l);return{ix,l,left:r3(l.q-done),unit:l.q?(net-(s?(v.disc||0)*net/s:0))/l.q:0}})}
 export const findItem=name=>{const A=all('r').filter(r=>r.name===name.trim());return A.find(r=>!r.void)||A[0]};
+// الفلوس: آخر رقم اتكتب باليد + حركات الفلوس اللي اتسجلت بعده (وبتاريخ يومه أو بعده)
+export const money=()=>once('money',()=>{const c=S.R.cash;if(!c)return{cash:0,bank:0,set:false};const day=iso(new Date(c.at)),on=k=>live(k).filter(r=>r.at>c.at&&r.d>=day),o={cash:+c.amt||0,bank:+c.bank||0,set:true},add=(r,x)=>{o[r.type==='bank'?'bank':'cash']+=x};
+ for(const m of on('m'))if(m.type==='cash'||m.type==='bank')add(m,m.amt);
+ for(const y of on('y'))add(y,-y.amt);for(const e of on('e'))o.cash-=e.amt;
+ for(const q of on('q')){const p=S.R[q.t];if(!p||q.at-p.at<100)continue;o.cash-=peff(q)}   // أول مبلغ مع تسجيل الشخص دين قديم، مش كاش خرج دلوقتي
+ o.cash=r2(o.cash);o.bank=r2(o.bank);return o});
+export const capital=()=>once('cap',()=>{const m=money(),s=stock(),p=ptotal(),v={cash:m.cash,bank:m.bank,set:m.set,stock:r2(sum(live('r'),r=>s[r.id]?.val)),cust:r2(sum(live('c'),c=>bal(c.id))),pers:r2(p.owe-p.adv),sup:stotal().net};v.total=r2(v.cash+v.bank+v.stock+v.cust+v.pers-v.sup);return v});
 // نقل بيانات النسخة القديمة
 export function migrate(R1){const out=[],it={},A=Object.values(R1);let no=1000,rn=0;
  for(const c of A.filter(r=>r.k==='c'))out.push({...c,type:c.type||'rest'});

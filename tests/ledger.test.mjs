@@ -31,4 +31,14 @@ set(L.migrate(o));assert.equal(L.bal('c'),500);assert.equal(S.R.a.no,1001);asser
 // ديون شخصية: لوحدها، وما تأثرش على الشغل
 const pl0=JSON.stringify(L.pl('',''));add({id:'p1',k:'p',name:'أ',at:1});add({id:'p2',k:'p',name:'ب',at:2});add({id:'q1',k:'q',t:'p1',d:D,at:3,type:'lend',amt:500});add({id:'q2',k:'q',t:'p1',d:D,at:4,type:'back',amt:200});add({id:'q3',k:'q',t:'p2',d:D,at:5,type:'back',amt:50});
 assert.equal(L.pbal('p1'),300);assert.deepEqual(L.ptotal(),{owe:300,adv:50});assert.equal(JSON.stringify(L.pl('','')),pl0);assert.equal(L.bal('c'),500);
+// راس المال: الكاش بيتحرك مع الشغل، والتحصيل والدفع ما يغيروش راس المال
+const T0=Date.now()-1e6,d1=(x=>`${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,'0')}-${String(x.getDate()).padStart(2,'0')}`)(new Date());
+set([{...c,open:1000},{id:'s',k:'s',name:'م',open:400,at:1},{id:'i1',k:'r',name:'بلطي',at:1,buy:50},{id:'w',k:'w',i:'i1',q:10,d:d1,at:2},{id:'old',k:'m',t:'c',d:d1,at:3,type:'cash',amt:100},{id:'cash',k:'x',amt:5000,at:T0}]);
+let k0=L.capital();assert.deepEqual([k0.cash,k0.stock,k0.cust,k0.sup,k0.total],[5000,500,900,400,6000]);
+add({id:'n1',k:'m',t:'c',d:d1,at:T0+1000,type:'cash',amt:300});add({id:'n2',k:'m',t:'c',d:d1,at:T0+2000,type:'bank',amt:200});add({id:'n3',k:'y',t:'s',d:d1,at:T0+3000,type:'cash',amt:150});
+k0=L.capital();assert.deepEqual([k0.cash,k0.bank,k0.total],[5150,200,6000]);
+add({id:'n4',k:'e',d:d1,at:T0+4000,amt:50});assert.equal(L.capital().total,5950);
+add({id:'p9',k:'p',name:'ي',at:T0+5000});add({id:'q8',k:'q',t:'p9',d:d1,at:T0+5000,type:'lend',amt:70});assert.deepEqual([L.capital().cash,L.capital().total],[5100,6020]);
+add({id:'q9',k:'q',t:'p9',d:d1,at:T0+9000,type:'lend',amt:80});assert.deepEqual([L.capital().cash,L.capital().total],[5020,6020]);
+add({id:'n5',k:'m',t:'c',d:'2020-01-01',at:T0+9500,type:'cash',amt:10});assert.equal(L.money().cash,5020);
 console.log('ledger ok');
