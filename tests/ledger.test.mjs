@@ -41,4 +41,9 @@ add({id:'n4',k:'e',d:d1,at:T0+4000,amt:50});assert.equal(L.capital().total,5450)
 add({id:'p9',k:'p',name:'ي',at:T0+5000});add({id:'q8',k:'q',t:'p9',d:d1,at:T0+5000,type:'lend',amt:70});assert.deepEqual([L.capital().cash,L.capital().total],[5100,5520]);
 add({id:'q9',k:'q',t:'p9',d:d1,at:T0+9000,type:'lend',amt:80});assert.deepEqual([L.capital().cash,L.capital().total],[5020,5520]);
 add({id:'n5',k:'m',t:'c',d:'2020-01-01',at:T0+9500,type:'cash',amt:10});assert.equal(L.money().cash,5020);
+// مطابقة الشرا بالبيع
+const B=(id,i,q,p,u='kg',f=0)=>({id,k:'b',t:'s',d:d1,at:1,fees:f,lines:[{id:i,i,p,q,u}]}),VV=(id,i,q,p,u='kg')=>({id,k:'v',no:1,t:'c',d:d1,at:2,lines:[{id:i,i,p,q,u}]});
+set([c,B('b1','a',100,50,'kg',100),VV('v1','a',60,70),VV('v2','a',35000,70,'g'),B('b2','ok',10,10),VV('v3','ok',10,15),B('b3','ns',5,10),VV('v4','nb',3,10),B('b4','mo',5,10),VV('v5','mo',6,10),B('b5','mx',2,100,'box'),VV('v6','mx',20,15),{...VV('v7','a',99,70),void:{at:1}},{...VV('v8','a',99,70),d:'2020-01-01'}]);
+const MM=Object.fromEntries(L.match(d1,d1).map(x=>[x.id+x.u,[x.st,x.diff,x.net,x.lost]]));
+assert.deepEqual(MM,{akg:['less',5,1550,255],okkg:['ok',0,50,0],nskg:['nosell',5,-50,50],nbkg:['nobuy',-3,30,0],mokg:['more',-1,10,0],mxbox:['mix',2,-200,0],mxkg:['mix',-20,300,0]});
 console.log('ledger ok');

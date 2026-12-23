@@ -49,6 +49,12 @@ export const stock=()=>once('stock',()=>{const o={},g=i=>o[i]??={q:0,bq:0,bv:0,m
  for(const m of live('m'))if(m.type==='ret')for(const l of m.lines||[])g(l.id).q+=kg(l);
  for(const w of live('w')){g(w.i).q+=w.q;g(w.i).moves++}
  for(const i in o){const x=o[i];x.q=r3(x.q);x.cost=x.bq>0?r2(x.bv/x.bq):S.R[i]?.buy??null;x.track=x.moves>0;x.val=x.track&&x.q>0&&x.cost!=null?r2(x.q*x.cost):0}return o});
+// مطابقة الشرا بالبيع في فترة: مفيش تخزين، فأي فرق في الكمية يا إما بند ما اتكتبش يا إما عجز
+export function match(f,t){const o={},g=(l,u=l.u==='g'?'kg':l.u||'kg')=>o[l.id+'|'+u]??={id:l.id,name:S.R[l.id]?.name||l.i,u,bq:0,bv:0,sq:0,sv:0,sup:new Set(),zero:0};
+ for(const b of within(live('b'),f,t)){const s=sum(b.lines,l=>l.p*kg(l));for(const l of b.lines){const x=g(l),v=l.p*kg(l);x.bq+=kg(l);x.bv+=v+(s?(b.fees||0)*v/s:0);x.sup.add(b.t)}}
+ for(const v of within(live('v'),f,t))for(const l of v.lines){const x=g(l);x.sq+=kg(l);x.sv+=lineNet(l);if(!l.p)x.zero++}
+ const A=Object.values(o);return A.map(x=>{const diff=r3(x.bq-x.sq),mix=!(x.bq&&x.sq)&&A.some(y=>y!==x&&y.id===x.id);return{...x,sup:[...x.sup],bq:r3(x.bq),sq:r3(x.sq),bv:r2(x.bv),sv:r2(x.sv),diff,net:r2(x.sv-x.bv),lost:!mix&&diff>0&&x.bq?r2(diff*x.bv/x.bq):0,
+  st:mix?'mix':!x.bq?'nobuy':!x.sq?'nosell':diff>0?'less':diff<0?'more':'ok'}})}
 export const lcost=l=>l.c??stock()[l.id]?.cost??null;
 export const within=(a,f,t)=>a.filter(r=>(!f||r.d>=f)&&(!t||r.d<=t));
 export const pl=(f,t)=>once('pl'+f+t,()=>{const V=within(live('v'),f,t),M=within(live('m'),f,t),E=within(live('e'),f,t),ret=M.filter(m=>m.type==='ret');let miss=0,cost=0;

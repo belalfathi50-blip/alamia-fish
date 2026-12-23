@@ -49,7 +49,7 @@ export function render(D){const pages=[];let g,y;
  if(D.sums&&y+D.sums.length*54+60>H-130)page();
  for(const[k,v,t]of D.sums||[]){if(t==='t'){g.fillStyle='#00475a';g.fillRect(P,y-34,W-2*P,84);T(k,W-P-20,y+20,{b:800,s:34,c:'#fff'});T(v+' جنيه',P+20,y+20,{b:800,s:38,c:'#fff',a:'left'});y+=104}
   else{T(k,W-P-20,y+4,{c:t==='red'?'#a32c14':'#06303d'});T(v,P+20,y+4,{b:600,a:'left',c:t==='red'?'#a32c14':'#06303d'});y+=52}}
- for(const s of D.secs||[]){lay(null);y+=40;if(y+200>H-130)page();T(s.h,W-P,y,{b:800,s:34,c:'#00475a'});y+=66;if(!s.rows.length){T('مفيش',W-P,y-8,{c:'#47666f'});y+=30;continue}lay(s.cols);head();for(const r of s.rows)row(r);if(s.foot)row(s.foot,1)}
+ for(const s of D.secs||[]){lay(null);y+=40;if(y+200>H-130)page();T(s.h,W-P,y,{b:800,s:34,c:'#00475a'});y+=66;if(s.ok){y-=30;continue}if(!s.rows.length){T('مفيش',W-P,y-8,{c:'#47666f'});y+=30;continue}lay(s.cols);head();for(const r of s.rows)row(r);if(s.foot)row(s.foot,1)}
  lay(null);
  if(D.note)for(const l of wrap(D.note,W-2*P,26)){if(y>H-130)page();y+=40;T(l,W-P,y,{s:26,c:'#47666f'})}
  pages.forEach((c,i)=>{g=c.getContext('2d');T(`صفحة ${no(i+1)} من ${no(pages.length)}`,W/2,H-46,{s:22,c:'#47666f',a:'center'})});return pages}
