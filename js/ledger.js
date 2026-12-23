@@ -35,6 +35,8 @@ export function statement(t,from,to){const E=entries(t),open=r2((S.R[t]?.open||0
 export const btotal=b=>r2(sum(b.lines,l=>r2(l.p*kg(l)))+(b.fees||0)),
 sent=t=>[...live('b'),...live('y')].filter(r=>r.t===t).sort((a,b)=>a.d.localeCompare(b.d)||a.at-b.at),
 seff=r=>r.k==='b'?btotal(r):-r2(r.amt),sbal=t=>r2((S.R[t]?.open||0)+sum(sent(t),seff));
+// إجمالي الموردين: اللي علينا لوحده، واللي دفعناه زيادة لوحده علشان ما يداريش الدين
+export const stotal=()=>{const B=live('s').map(s=>sbal(s.id)),owe=r2(sum(B,b=>Math.max(b,0))),adv=r2(sum(B,b=>Math.max(-b,0)));return{owe,adv,net:r2(owe-adv)}};
 export function sstatement(t,from,to){const E=sent(t),open=r2((S.R[t]?.open||0)+sum(E.filter(e=>from&&e.d<from),seff));let run=open;
  const rows=E.filter(e=>(!from||e.d>=from)&&(!to||e.d<=to)).map(e=>({e,run:run=r2(run+seff(e))}));return{open,rows,close:run}}
 // المخزن: الكمية والتكلفة من المشتريات والمبيعات
