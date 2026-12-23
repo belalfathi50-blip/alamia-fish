@@ -20,6 +20,7 @@ h2{font-size:20px;margin:26px 0 10px}
 .card b{font-size:17px;line-height:1.3}.card strong{font-size:23px;font-weight:800;line-height:1.1;display:block}.card small,.mut{font-size:13px;color:var(--mut)}
 .slip{border:1.5px solid var(--line);border-radius:16px;overflow:hidden;margin-bottom:14px}
 .slip h3{margin:0;font-size:16px;background:var(--soft);padding:10px 14px}
+.cw{display:flex;flex-direction:column}.cw .card{flex:1;border-radius:16px 16px 0 0}.cw .pill{border-radius:0 0 16px 16px;border-top:2px solid var(--bg);width:100%}
 .li,.ca div{display:flex;justify-content:space-between;gap:12px;padding:7px 14px}.li{border-bottom:1px solid var(--line)}.li span:nth-child(2){color:var(--mut);margin-inline-start:auto}
 .ca{padding-block:6px 0}.ca .t{background:#00475a;color:#fff;font-weight:800;font-size:20px;padding-block:12px;margin-top:6px;align-items:baseline}.ca .s{border-top:1.5px solid var(--line)}
 .red{color:var(--red)}
