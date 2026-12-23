@@ -39,6 +39,9 @@ seff=r=>r.k==='b'?btotal(r):-r2(r.amt),sbal=t=>r2((S.R[t]?.open||0)+sum(sent(t),
 export const stotal=()=>{const B=live('s').map(s=>sbal(s.id)),owe=r2(sum(B,b=>Math.max(b,0))),adv=r2(sum(B,b=>Math.max(-b,0)));return{owe,adv,net:r2(owe-adv)}};
 export function sstatement(t,from,to){const E=sent(t),open=r2((S.R[t]?.open||0)+sum(E.filter(e=>from&&e.d<from),seff));let run=open;
  const rows=E.filter(e=>(!from||e.d>=from)&&(!to||e.d<=to)).map(e=>({e,run:run=r2(run+seff(e))}));return{open,rows,close:run}}
+// ديون شخصية خارج الشغل: p شخص، q حركة. مالهاش أي تأثير على حسابات الشغل
+export const PT={lend:'أخد مني',back:'رجّع لي'},peff=q=>q.type==='back'?-r2(q.amt):r2(q.amt),pbal=t=>r2(sum(live('q').filter(q=>q.t===t),peff)),
+ptotal=()=>{const B=live('p').map(p=>pbal(p.id));return{owe:r2(sum(B,b=>Math.max(b,0))),adv:r2(sum(B,b=>Math.max(-b,0)))}};
 // المخزن: الكمية والتكلفة من المشتريات والمبيعات
 export const stock=()=>once('stock',()=>{const o={},g=i=>o[i]??={q:0,bq:0,bv:0,moves:0};for(const r of all('r'))g(r.id);
  for(const b of live('b')){const s=sum(b.lines,l=>l.p*kg(l));for(const l of b.lines){const x=g(l.id),v=l.p*kg(l);x.q+=kg(l);x.bq+=kg(l);x.bv+=v+(s?(b.fees||0)*v/s:0);x.moves++}}

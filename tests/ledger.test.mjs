@@ -28,4 +28,7 @@ add(m('rt',5,D,'ret',194,{v:'v1',alloc:{v1:194},lines:[{ix:0,id:'i1',q:2,u:'kg',
 // النقل من النسخة القديمة: نفس الرصيد
 const o={c:{id:'c',k:'c',name:'ذاد',open:200,at:1},a:{id:'a',k:'v',t:'c',d:D,at:5,lines:[{i:'بلطي',p:70,q:10}],paid:100,sent:true},n:{id:'n',k:'v',t:'c',d:D,at:9,lines:[],paid:300,sent:false}};
 set(L.migrate(o));assert.equal(L.bal('c'),500);assert.equal(S.R.a.no,1001);assert.equal(L.before(S.R.a).after,100);
+// ديون شخصية: لوحدها، وما تأثرش على الشغل
+const pl0=JSON.stringify(L.pl('',''));add({id:'p1',k:'p',name:'أ',at:1});add({id:'p2',k:'p',name:'ب',at:2});add({id:'q1',k:'q',t:'p1',d:D,at:3,type:'lend',amt:500});add({id:'q2',k:'q',t:'p1',d:D,at:4,type:'back',amt:200});add({id:'q3',k:'q',t:'p2',d:D,at:5,type:'back',amt:50});
+assert.equal(L.pbal('p1'),300);assert.deepEqual(L.ptotal(),{owe:300,adv:50});assert.equal(JSON.stringify(L.pl('','')),pl0);assert.equal(L.bal('c'),500);
 console.log('ledger ok');
