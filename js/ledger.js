@@ -57,7 +57,7 @@ export const nextNo=(k,first=1)=>Math.max(first-1,...all(k).map(r=>r.no||0))+1;
 // المرتجع: صافي سعر الوحدة بعد خصم الصنف ونصيبه من خصم الفاتورة
 export function returnable(v){const s=subT(v),R=live('m').filter(m=>m.type==='ret'&&m.v===v.id);
  return v.lines.map((l,ix)=>{const done=r3(sum(R,m=>sum((m.lines||[]).filter(x=>x.ix===ix),x=>x.q))),net=lineNet(l);return{ix,l,left:r3(l.q-done),unit:l.q?(net-(s?(v.disc||0)*net/s:0))/l.q:0}})}
-export const findItem=name=>all('r').find(r=>r.name===name.trim());
+export const findItem=name=>{const A=all('r').filter(r=>r.name===name.trim());return A.find(r=>!r.void)||A[0]};
 // نقل بيانات النسخة القديمة
 export function migrate(R1){const out=[],it={},A=Object.values(R1);let no=1000,rn=0;
  for(const c of A.filter(r=>r.k==='c'))out.push({...c,type:c.type||'rest'});
