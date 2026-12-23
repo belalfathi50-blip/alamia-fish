@@ -12,7 +12,7 @@ const tries=()=>{try{return JSON.parse(localStorage.getItem(KT))||{c:0,t:0}}catc
 fail=()=>{const t=tries();localStorage.setItem(KT,JSON.stringify({c:t.c>=5?5:t.c+1,t:Date.now()}))};
 let dlg;
 function open(){locked=false;localStorage.removeItem(KT);document.body.classList.remove('lk');dlg.close();dlg.innerHTML='';onOpen()}
-export function lock(){if(!get()||locked)return;locked=true;document.body.classList.add('lk');
+export function lock(){if(!get()||locked)return;locked=true;document.getElementById('vd')?.close();document.body.classList.add('lk');
  if(!dlg){dlg=document.createElement('dialog');dlg.id='lock';dlg.setAttribute('aria-label','كلمة السر');document.body.append(dlg);dlg.addEventListener('cancel',e=>e.preventDefault());dlg.addEventListener('close',()=>{if(locked)dlg.showModal()})}
  const h=get().hint;
  dlg.innerHTML=`<form autocomplete="off"><h2>العالمية للأسماك</h2><label>كلمة السر<input class="in" type="password" id="lkp" autocomplete="current-password"></label><p class="red" id="lke" role="alert" style="margin:0" hidden></p><button class="btn">افتح</button><details class="ext"><summary>نسيت كلمة السر؟</summary><div>${h?`<p style="margin:0">التلميح: <b>${esc(h)}</b></p>`:''}<p class="mut" style="margin:0">تقدر تفتح بآخر ملف «احفظ نسخة» من الحسابات دي. الملف بيثبت إنك صاحبها بس، ومش بيغير فيها حاجة.</p><label>ملف النسخة<input class="in" type="file" id="lkf" accept=".json,application/json"></label></div></details></form>`;

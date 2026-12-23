@@ -1,5 +1,5 @@
 // كل نماذج الإدخال والحفظ
-import{$,S,esc,n,qf,no,num,r2,r3,str,sum,uid,today,ds,tx,all,wipe,lat}from'./core.js';
+import{$,S,esc,n,qf,no,num,r2,r3,str,sum,uid,today,ds,tx,all,wipe,lat,norm}from'./core.js';
 import*as L from'./ledger.js';import*as D from'./docs.js';
 import{items,cust,calcHtml}from'./views.js';import{ui,draw,go,toast}from'./app.js';import*as Lk from'./lock.js';
 export let F=null;let busy=false;
@@ -63,6 +63,13 @@ function calc(){const f=F.f,a=num(F.amt)||0,res=$('res');
  if(f==='ret')res.innerHTML=`قيمة المرتجع <b>${n(retAmt())}</b>`;
  if(f==='b')res.innerHTML=`إجمالي المشتريات <b>${n(L.btotal({lines:F.lines.map(lineOf),fees:num(F.fees)||0}))}</b>`}
 const retAmt=()=>r2(sum(L.returnable(S.R[F.v]),x=>(num(F.qs[x.ix])||0)*x.unit));
+// النموذج جاهز من المايك: بيتملى بس، والحفظ بإيد المستخدم
+export function fill([kind,id,x],vals,exp){open(kind,id,x);for(const k in vals)F[k]=k==='lines'?vals[k].map(l=>({...blank(),...l})):vals[k];
+ for(const[c,a]of exp||[]){const i=F.cs.findIndex(y=>norm(y)===norm(c)&&!F.ex[F.cs.indexOf(y)]);if(i>=0)F.ex[i]=a;else if(!F.amt){F.cat=c==='أخرى'?'':c;F.amt=a}else{F.cs.push(c);F.ex[F.cs.length-1]=a}}
+ if(F.lines?.some(l=>l.u!=='kg'))F.adv=true;form()}
+// تنفيذ أمر المايك: نفس نموذج التسجيل ونفس مراجعاته، ولو فيه حاجة ناقصة بيفضل مفتوح
+let done=null;
+export function exec(f,vals,exp,cb){fill(f,vals,exp);done=cb;save();done=null}
 // يرجع لينك واتساب فورًا (علشان الآيفون يفتحه من نفس الدوسة) والحفظ بيكمل وراه
 function save(send){if(busy||!F)return;const f=F.f,now=Date.now(),recs=[],bad=m=>{const x=$('err');x.textContent=m;x.hidden=false;x.scrollIntoView({block:'nearest'})};let act='',ref='',after,v;
  const nn=(k,l,req)=>{const s=str(F[k]).trim(),x=num(s);if(!s&&!req)return 0;if(x==null||x<0||(req&&!x))throw l+' لازم يكون رقم'+(req?' أكبر من صفر':'');return r2(x)},need=(k,m)=>{if(!str(F[k]).trim())throw m;return F[k].trim()};
@@ -96,10 +103,10 @@ function save(send){if(busy||!F)return;const f=F.f,now=Date.now(),recs=[],bad=m=
   if(f==='cash'){if(!F.amt.trim())throw'اكتب المبلغ';const amt=nn('amt','المبلغ'),bank=nn('bank','مبلغ البنك'),o=L.money();recs.push({id:'cash',k:'x',amt,bank,at:now});act='تعديل النقدية';ref=(o.set?`من ${o.cash} إلى ${amt}`:str(amt))+(bank||o.bank?`، البنك ${bank}`:'')}
   if(f==='x'){recs.push({id:'cfg',k:'x',days:nn('days','الأيام'),lim:nn('lim','المبلغ')});act='تعديل حدود التنبيهات'}
  }catch(e){if(typeof e==='string'){bad(e);return}throw e}
- busy=true;let failed=false;const keep=F,job=tx(recs,act,ref);let u=null;
+ busy=true;let failed=false;const keep=F,cb=done,old=recs.map(r=>S.R[r.id]),job=tx(recs,act,ref);let u=null;
  if(v){const c=S.R[v.t],t=D.msg(v);u=send==='g'?D.gopen(c):D.waLink(c,t);if(send==='g')D.toGroup(c,t);else if(send)D.going(c,t)}
  setTimeout(()=>{if(failed)return;$('dlg').close();if(after)go(after);else draw()},0);if(!send)toast({v:'الفاتورة اتحفظت',m:'الدفعة اتسجلت. تقدر تبعت الإيصال من هنا'}[f]||'اتحفظ');
- job.then(ok=>{if(!ok){failed=true;busy=false;F=keep;form();if(!$('dlg').open)$('dlg').showModal();bad('ما اتحفظش، جرب تاني');draw()}});return u}
+ job.then(ok=>{if(!ok){failed=true;busy=false;F=keep;form();if(!$('dlg').open)$('dlg').showModal();bad('ما اتحفظش، جرب تاني');draw()}else cb?.(act,ref,()=>tx(recs.map((r,i)=>old[i]||{...r,void:{at:Date.now(),why:'تراجع عن أمر بالمايك'}}),'تراجع: '+act,ref))});return u}
 $('form').addEventListener('input',e=>{const el=e.target,x=el.dataset;if(!F)return;
  if(x.l!=null){const l=F.lines[x.l];l[x.w]=el.value;if(x.w==='i'&&F.f==='v'&&!l.p){const r=L.findItem(l.i);if(r?.p)$('p'+x.l).value=l.p=str(r.p)}}else if(x.ex!=null)F.ex[x.ex]=el.value;else if(x.al)F.al[x.al]=el.value;else if(x.ret!=null)F.qs[x.ret]=el.value;else if(x.f)F[x.f]=el.value;
  if((x.f==='t'||x.f==='to')&&el.tagName==='SELECT'){if(x.f==='t')F.al={};form()}else calc()});
