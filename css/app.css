@@ -73,3 +73,4 @@ textarea.in{min-height:70px;resize:vertical}.ext{border:1.5px solid var(--line);
 @media print{body>*{display:none!important}body{padding:0;background:#fff}#print{display:block!important}#print img{width:100%;display:block;break-after:page}@page{size:A4;margin:0}}
 main a{color:inherit}.acts .btn.wa{flex:1 1 100%;color:#fff}.acts .btn.wa.done{color:var(--ink)}.rv b:nth-child(2){text-align:end}
 body.lk>:not(#lock){display:none!important}#lock{margin:auto;border-radius:22px;width:min(420px,92%)}#lock::backdrop{background:#00475a}
+.ro #add,.ro [data-f]:not([data-f^=pw]):not([data-f=cl]):not(.in),.ro [data-x=imp],.ro [data-x=mic]{display:none!important}
