@@ -5,7 +5,7 @@ import{toast}from'./app.js';
 export const CO='الشركة العالمية لتجارة وتوزيع وتوريد الأسماك',OWN='المعلم أحمد محي',TEL='01116651173',WAP='01280656265',
 MOB=/Android|iPhone|iPad/i.test(navigator.userAgent),TGT=MOB?'':'target="_blank" rel="noopener"',GL=/https:\/\/chat\.whatsapp\.com\/[A-Za-z0-9_\-\/]+/,
 isG=c=>c?.to==='g',glink=c=>isG(c)?GL.exec(c.gl||'')?.[0]:null,lbl=c=>isG(c)?'جروب '+(c.grp||c.name):'واتساب',
-mul=l=>n(l.p)+'\u200e×\u200e'+qf(l.q)+(l.u&&l.u!=='kg'?' '+L.UNITS[l.u]:'');
+mul=l=>n(L.price(l))+'\u200e×\u200e'+L.qty(l);
 const sg=x=>(x<0?'− ':'+ ')+n(Math.abs(x)),END=['',`للتواصل مع ${OWN}:`,`تليفون: ${TEL}`,`واتساب: ${WAP}`];
 // سطور الحساب: [العنوان، القيمة، نوع]
 export function calcRows(v){const{o,pays,after}=L.before(v),T=L.total(v);return[['باقي قديم',n(o)],...pays.map(m=>[`${m.type==='cash'?'تحصيل':L.TYPES[m.type]} ${ds(m.d)}`,sg(L.eff(m)),'red']),
@@ -70,7 +70,7 @@ export async function print(D){const el=$('print');el.innerHTML='';for(const c o
 
 export const vdoc=v=>{const i=L.inv(v);return{title:`فاتورة رقم ${no(v.no)}${v.void?' (ملغية)':''}`,meta:[['العميل',S.R[v.t]?.name||''],['التاريخ',fd(v.d)],...(v.due?[['ميعاد السداد',fd(v.due)]]:[])],
  cols:[{t:'الصنف',w:3},{t:'السعر',w:1.3,n:1},{t:'الكمية',w:1.6,n:1},...(v.lines.some(l=>l.disc)?[{t:'خصم',w:1.2,n:1}]:[]),{t:'الإجمالي',w:1.7,n:1}],
- rows:v.lines.map(l=>[l.i,n(l.p),qf(l.q)+' '+L.UNITS[l.u||'kg'],...(v.lines.some(l=>l.disc)?[l.disc?n(l.disc):'']:[]),n(L.lineNet(l))]),
+ rows:v.lines.map(l=>[l.i,n(L.price(l)),L.qty(l,1),...(v.lines.some(l=>l.disc)?[l.disc?n(l.disc):'']:[]),n(L.lineNet(l))]),
  sums:v.void?[['إجمالي الفاتورة',n(L.total(v))]]:[...extra(v),...(extra(v).length?[['إجمالي الفاتورة',n(L.total(v))]]:[]),...calcRows(v)],note:v.note}};
 export const mdoc=m=>{const x=around(m),A=Object.entries(m.alloc||{}).filter(([k])=>S.R[k]);return{title:`${mtitle(m)} رقم ${no(m.no)}`,meta:[['العميل',S.R[m.t]?.name||''],['التاريخ',fd(m.d)],['النوع',L.TYPES[m.type]],...(A.length?[['لفواتير',A.map(([k,a])=>`رقم ${no(S.R[k].no)} (${n(a)})`).join('، ')]]:[])],sums:[['الحساب قبلها',n(x.b)],[L.TYPES[m.type],sg(L.eff(m)),'red'],['الباقي',n(x.a),'t']],note:m.note}};
 export const sdoc=(c,f,t)=>{const s=c.k==='s'?L.sstatement(c.id,f,t):L.statement(c.id,f,t),e2=c.k==='s'?L.seff:L.eff;return{title:'كشف حساب '+(c.k==='s'?'مورد':'عميل'),meta:[['الاسم',c.name],['الفترة',`من ${f?dn(f):'أول الحساب'} إلى ${dn(t||today())}`]],

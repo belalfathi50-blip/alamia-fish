@@ -1,7 +1,12 @@
 // المحاسبة كلها هنا: مفيش رصيد متخزن، كل الأرصدة بتتحسب من الحركات
-import{S,all,r2,r3,sum,uid,iso}from'./core.js';
+import{S,all,r2,r3,sum,uid,iso,norm,qf}from'./core.js';
 export const TYPES={cash:'دفعة نقدية',bank:'تحويل بنكي',disc:'خصم',ret:'مرتجع',adj:'تسوية حساب'},
 CTYPES={rest:'مطعم',whole:'تاجر جملة',retail:'قطاعي',dist:'موزع'},UNITS={kg:'كجم',g:'جرام',box:'صندوق',pc:'قطعة'};
+// الطاولة صندوق سمك (٣٠ لـ ٣٥ كيلو): بتتكتب بالعدد وسعر الطاولة، وبتتحسب بالكيلو باسم الصنف علشان تتوزع على العملاء
+// tab عدد الطاولات، tp سعر الطاولة، q إجمالي الكيلو، p سعر الكيلو من غير تقريب علشان الإجمالي يطلع مظبوط
+export const isTab=s=>/^(طاوله|طوله|طاولات)\s+\S/.test(norm(s)),tabName=s=>isTab(s)?s.trim().replace(/^\S+\s+/,''):s.trim(),
+tabLine=(tab,tp,w)=>({p:tab*tp/w,q:r3(w),u:'kg',tab,tp}),
+price=l=>l.tab?l.tp:l.p,qty=(l,kgWord)=>l.tab?`${qf(l.tab)} طاولة (${qf(l.q)} كجم)`:qf(l.q)+(kgWord||(l.u&&l.u!=='kg')?' '+UNITS[l.u||'kg']:'');
 export const live=k=>all(k).filter(r=>!r.void);
 let memo={},mv=-1;
 const once=(key,f)=>{if(mv!==S.ver){memo={};mv=S.ver}return memo[key]??=f()};

@@ -49,4 +49,8 @@ assert.deepEqual(MM,{akg:['less',5,1550,255],okkg:['ok',0,50,0],nskg:['nosell',5
 // ربح اليوم = المبيعات - مشتريات نفس اليوم - المصروفات، وسعر امبارح ما يأثرش
 set([c,{...B('o1','a',100,10),d:'2020-01-01'},B('n1','a',100,80),VV('v1','a',100,100),{id:'e',k:'e',d:d1,at:3,amt:300}]);assert.deepEqual([L.pl(d1,d1).net,L.pl(d1,d1).miss],[1700,0]);
 add(VV('v2','zz',10,50));assert.equal(L.pl(d1,d1).miss,1);add({id:'zz',k:'r',name:'zz',buy:30,at:1});assert.deepEqual([L.pl(d1,d1).net,L.pl(d1,d1).miss],[1900,0]);
+// الطاولة: صندوق بيتشري بالعدد وبيتوزع بالكيلو باسم الصنف
+assert.equal(L.tabName('طوله سمك مرجان'),'سمك مرجان');assert.equal(L.tabName('طاولة  بلطي'),'بلطي');assert.equal(L.isTab('طاولة'),false);assert.equal(L.isTab('سمك مرجان'),false);
+{const l={i:'مرجان',id:'i1',...L.tabLine(1,3200,31.5)};set([c,{id:'s',k:'s',name:'م'},{id:'b',k:'b',t:'s',d:D,at:1,lines:[l]},v('v1',2,D,165,15),v('v2',3,D,130,4),v('v3',4,D,120,12.5)]);
+assert.equal(L.btotal(S.R.b),3200);const[t]=L.match(D,D);assert.deepEqual([t.st,t.net,L.pl(D,D).net,L.pl(D,D).miss],['ok',1295,1295,0]);assert.equal(L.btotal({lines:[{...l,...L.tabLine(3,3333.33,97)}]}),9999.99)}
 console.log('ledger ok');

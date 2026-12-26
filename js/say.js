@@ -56,11 +56,11 @@ export function digits(s){const out=[];let tot=0,cur=null,lit=false;const flush=
   if(num!==null&&!/^\d/.test(x)&&on&&b&&!lit&&num<1000&&(cur===null||(r===0&&num<100)||(r<10&&num>=20&&num<100&&num%10===0))){cur=(cur||0)+num;continue}if(num!==null&&b&&tot&&cur===null){cur=num;continue}
   if(num!==null){flush();cur=num;lit=/^\d/.test(x);continue}flush();out.push(t)}
  flush();return out.join(' ').replace(/(\d+) (كيلو|كجم) ونص(?= |$)/g,(m,a,u)=>`${a}.5 ${u}`)}
-const CMD=new Set('سجل سجلي سجللي حط حطلي ضيف ضيفلي اكتب زود تحصيل حصلت استلمت قبضت خدت اخدت دفع دفعلي دفعت سدد سددت اديت ادي اديته صرفت مصاريف مصروف اشتريت شروه مشتريات جبت بعت بيع وجبه جديده جديد فاتوره جنيه جنيها الجنيه كيلو كجم جرام صندوق صناديق قطعه قطع بسعر سعر الكيلو ب كاش نقدي تحويل بنك بنكي مبلغ فلوس ليا مني سلفت سلف رجعلي رجع اخد خد دفعه و باقي فاضل حسابه عليها ليها له لها كام قد ايه عليا علينا'.split(' '));
-const UNIT={كيلو:'kg',كجم:'kg',جرام:'g',صندوق:'box',صناديق:'box',قطعه:'pc',قطع:'pc'},UN='('+Object.keys(UNIT).join('|')+')',N='(\\d+(?:\\.\\d+)?)',AT='(?:(?:الكيلو|سعر الكيلو)\\s+)?(?:ب|بسعر|سعر|سعره)\\s*';
+const CMD=new Set('سجل سجلي سجللي حط حطلي ضيف ضيفلي اكتب زود تحصيل حصلت استلمت قبضت خدت اخدت دفع دفعلي دفعت سدد سددت اديت ادي اديته صرفت مصاريف مصروف اشتريت شروه مشتريات جبت بعت بيع وجبه جديده جديد فاتوره جنيه جنيها الجنيه كيلو كجم جرام صندوق صناديق طاوله طوله طاولات قطعه قطع بسعر سعر الكيلو ب كاش نقدي تحويل بنك بنكي مبلغ فلوس ليا مني سلفت سلف رجعلي رجع اخد خد دفعه و باقي فاضل حسابه عليها ليها له لها كام قد ايه عليا علينا'.split(' '));
+const UNIT={كيلو:'kg',كجم:'kg',جرام:'g',صندوق:'box',صناديق:'box',قطعه:'pc',قطع:'pc',طاوله:'tab',طوله:'tab',طاولات:'tab'},UN='('+Object.keys(UNIT).join('|')+')',N='(\\d+(?:\\.\\d+)?)',AT='(?:(?:الكيلو|سعر الكيلو)\\s+)?(?:ب|بسعر|سعر|سعره)\\s*';
 const item=t=>{t=t.replace(/^و\s*/,'').trim();if(!t)return null;let b=null,v=0;for(const r of L.live('r')){const x=sim(t.replace(/ /g,''),norm(r.name).replace(/ /g,''));if(x>v){v=x;b=r}}if(v<.7&&/^و/.test(t))return item(t.slice(1));return v>=.7?{...b,sure:v>=.85}:{name:t}};
 function lines(t,sell){const out=[];let s=' '+t.replace(/(جنيه|الجنيه|جنيها)/g,' ').replace(/ و(?=\d)/g,' ').replace(/\s+/g,' ').trim()+' ';
- const add=(i,q,u,p)=>{const r=item(i);if(!r)return;out.push({i:r.name,q,u:UNIT[u]||'kg',p:p||(sell&&r.p?String(r.p):''),disc:''});if(!r.sure)out.vague=true};
+ const add=(i,q,u,p)=>{const r=item(i);if(!r)return;out.push({i:r.name,q,u:UNIT[u]||'kg',p:p||(sell&&r.p&&UNIT[u]!=='tab'?String(r.p):''),disc:''});if(!r.sure)out.vague=true};
  s=s.replace(new RegExp(`${N}\\s*${UN}?\\s+(?!${UN.replace('(','(?:')}\\s)([^\\d]+?)\\s+${AT}${N}(?=\\s)`,'g'),(m,q,u,i,p)=>(add(i,q,u,p),' '));
  s=s.replace(new RegExp(`([^\\d]+?)\\s+${N}\\s*${UN}?\\s+${AT}${N}(?=\\s)`,'g'),(m,i,q,u,p)=>(add(i,q,u,p),' '));
  s=s.replace(new RegExp(`${N}\\s*${UN}\\s+([^\\d]+?)(?=\\s+\\d|\\s*$)`,'g'),(m,q,u,i)=>(add(i,q,u,''),' '));return out}
